@@ -730,32 +730,6 @@
     font-family: inherit;
 }
 
-/* 呼吸在线状态圆点 */
-.avatar-online-dot {
-    position: absolute;
-    bottom: -1px;
-    right: -1px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #10b981;
-    border: 2px solid var(--bg-primary);
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    animation: avatarPulse 2.4s infinite;
-}
-
-@keyframes avatarPulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-    }
-    70% {
-        box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-    }
-}
-
 /* 用户名与状态 */
 .sidebar-user-info {
     flex: 1;

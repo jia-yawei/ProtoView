@@ -28,7 +28,7 @@
         })();
     </script>
     <!-- 引入自定义样式 (增加版本后缀强制穿透缓存) -->
-    <link rel="stylesheet" href="css/style.css?v=20261125_12">
+    <link rel="stylesheet" href="css/style.css?v=20261128_01">
     
     <!-- Dexie.js 简化 IndexedDB -->
     <script src="https://unpkg.com/dexie@latest/dist/dexie.js"></script>
@@ -344,9 +344,6 @@
                             <input type="text" id="product-proto-search" placeholder="搜索协议、设备或标号..." autocomplete="off">
                             <button type="button" class="btn-clear-search" id="btn-clear-product-search" style="display:none;" title="清空搜索"><i class="fa-solid fa-xmark"></i></button>
                         </div>
-                        <button type="button" class="btn btn-secondary btn-sm btn-toggle-collapse-all" id="btn-toggle-collapse-all" title="全部折叠 / 全部展开产品卡片" style="display:none;">
-                            <i class="fa-solid fa-angles-up" id="icon-collapse-all"></i> <span id="btn-collapse-all-text">全部折叠</span>
-                        </button>
                         <button class="btn btn-primary btn-sm" id="btn-create-protocol" onclick="if(window.openCreateProtocolModal){window.openCreateProtocolModal();}else if(window.openCreate429Modal){window.openCreate429Modal();}">
                             <i class="fa-solid fa-plus"></i> 新建协议
                         </button>
@@ -1044,7 +1041,7 @@
                                 <i class="fa-solid fa-box-archive"></i>
                             </span>
                             <div id="can-packet-select-wrap" style="display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; margin: 0; padding: 0;">
-                                <select id="can-packet-select" class="dense-select-xs" style="font-weight: 700; width: 240px !important; min-width: 200px !important; max-width: 340px !important; flex: 0 0 auto; margin: 0;" title="切换当前编辑的 CAN 数据包 (一个 ID 占据一包 CAN 协议，双击可直接重命名)" ondblclick="if(window.renameCurrentCanPacket){window.renameCurrentCanPacket();}"></select>
+                                <select id="can-packet-select" class="dense-select-xs" style="font-weight: 700;" title="切换当前编辑的 CAN 数据包 (一个 ID 占据一包 CAN 协议，双击可直接重命名)" ondblclick="if(window.renameCurrentCanPacket){window.renameCurrentCanPacket();}"></select>
                                 <button type="button" class="dense-btn dense-btn-primary" id="btn-add-can-packet" style="width: 24px; min-width: 24px; max-width: 24px; height: 24px; padding: 0; flex: 0 0 24px; margin: 0;" title="新建 CAN 数据包"><i class="fa-solid fa-plus"></i></button>
                                 <button type="button" class="dense-btn dense-btn-xs" id="btn-rename-can-packet" style="width: 24px; min-width: 24px; max-width: 24px; height: 24px; padding: 0; flex: 0 0 24px; margin: 0;" title="修改当前数据包名称"><i class="fa-solid fa-pen-to-square"></i></button>
                             </div>
@@ -2572,30 +2569,6 @@ CREATE INDEX IF NOT EXISTS idx_protocols_username ON protocols(username);</pre>
         </div>
     </div>
 
-    <!-- 弹窗 12.5：系统统一自定义输入弹窗 (取代原生浏览器 prompt，用于重命名等交互) -->
-    <div class="modal" id="global-prompt-modal" style="z-index: 1055;">
-        <div class="modal-content glass-effect" style="max-width: 440px; width: 92vw; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.22);">
-            <div class="modal-header" style="border-bottom: 1px solid var(--border-color); padding: 14px 20px; display:flex; align-items:center; justify-content:space-between;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div id="gpm-icon-box" style="width: 30px; height: 30px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: rgba(59, 130, 246, 0.12); color: var(--accent-color);">
-                        <i class="fa-solid fa-pen-to-square" id="gpm-icon"></i>
-                    </div>
-                    <h2 id="gpm-title" style="font-size: 15px; font-weight: 700; margin: 0; color: var(--text-primary);">重命名</h2>
-                </div>
-                <button type="button" class="close-modal" id="gpm-btn-close" title="取消"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="modal-body-scroll" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
-                <label id="gpm-label" for="gpm-input" style="font-size: 13px; font-weight: 600; color: var(--text-primary); margin: 0;">请输入新的名称：</label>
-                <input type="text" id="gpm-input" class="form-control" style="width: 100%; height: 36px; padding: 6px 12px; font-size: 13.5px; font-weight: 600; border-radius: 6px;" placeholder="请输入名称...">
-                <div id="gpm-hint" style="font-size: 11.5px; color: var(--text-secondary); display: none;"></div>
-            </div>
-            <div class="modal-actions" style="padding: 12px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg-secondary);">
-                <button type="button" class="btn btn-secondary btn-sm" id="gpm-btn-cancel" style="padding: 6px 16px; font-size: 12.5px;">取消</button>
-                <button type="button" class="btn btn-primary btn-sm" id="gpm-btn-confirm" style="padding: 6px 18px; font-size: 12.5px; font-weight: 600;">确定</button>
-            </div>
-        </div>
-    </div>
-
     <!-- 弹窗 12.5：系统统一自定义输入弹窗 (取代原生浏览器 prompt) -->
     <div class="modal" id="global-prompt-modal" style="z-index: 1055;">
         <div class="modal-content glass-effect" style="max-width: 440px; width: 92vw; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.22);">
@@ -3048,25 +3021,27 @@ CREATE INDEX IF NOT EXISTS idx_protocols_username ON protocols(username);</pre>
     </aside>
 
     <!-- 模块化架构分层脚本 (强制穿透静态缓存) -->
-    <script src="js/core.js?v=20261125_13"></script>
-    <script src="js/db.js?v=20261119_25"></script>
-    <script src="js/settings.js?v=20261119_25"></script>
-    <script src="js/auth.js?v=20261119_25"></script>
-    <script src="js/draft-sync.js?v=20261119_25"></script>
-    <script src="js/workspace-sync.js?v=20261119_25"></script>
-    <script src="js/parser.js?v=20261119_26"></script>
-    <script src="js/arinc429.js?v=20261119_26"></script>
-    <script src="js/serial.js?v=20261119_26"></script>
-    <script src="js/can.js?v=20261124_10"></script>
-    <script src="js/product-ctrl.js?v=20261124_09"></script>
-    <script src="js/arinc-ctrl.js?v=20261125_13"></script>
-    <script src="js/serial-ctrl.js?v=20261125_13"></script>
-    <script src="js/can-ctrl.js?v=20261125_13"></script>
-    <script src="js/admin-ctrl.js?v=20261119_26"></script>
-    <script src="js/viewer-ctrl.js?v=20261119_26"></script>
-    <script src="js/export-ctrl.js?v=20261124_09"></script>
-    <script src="js/version-diff.js?v=20261124_09"></script>
-    <script src="js/ai-assistant.js?v=20261125_01"></script>
-    <script src="js/app.js?v=20261124_09"></script>
+    <script src="js/core.js?v=20261128_01"></script>
+    <script src="js/db.js?v=20261128_01"></script>
+    <script src="js/settings.js?v=20261128_01"></script>
+    <script src="js/auth.js?v=20261128_01"></script>
+    <script src="js/draft-sync.js?v=20261128_01"></script>
+    <script src="js/workspace-sync.js?v=20261128_01"></script>
+    <script src="js/parser.js?v=20261128_01"></script>
+    <script src="js/arinc429.js?v=20261128_01"></script>
+    <script src="js/serial.js?v=20261128_01"></script>
+    <script src="js/can.js?v=20261128_01"></script>
+    <script src="js/product-ctrl.js?v=20261128_01"></script>
+    <script src="js/arinc-ctrl.js?v=20261128_01"></script>
+    <script src="js/serial-ctrl.js?v=20261128_01"></script>
+    <script src="js/can-ctrl.js?v=20261128_01"></script>
+    <script src="js/admin-ctrl.js?v=20261128_01"></script>
+    <script src="js/viewer-ctrl.js?v=20261128_01"></script>
+    <script src="js/export-ctrl.js?v=20261128_01"></script>
+    <script src="js/diff-engine.js?v=20261128_01"></script>
+    <script src="js/archive-mgr.js?v=20261128_01"></script>
+    <script src="js/version-diff.js?v=20261128_01"></script>
+    <script src="js/ai-assistant.js?v=20261128_01"></script>
+    <script src="js/app.js?v=20261128_01"></script>
 </body>
 </html>

@@ -2,23 +2,6 @@
    AI 协议助手抽屉与大模型配置面板样式 (AI Assistant Drawer & LLM Config)
    ============================================================================== */
 
-/* 侧边栏 AI 状态指示点 */
-.ai-status-dot {
-    width: 7px !important;
-    height: 7px !important;
-    min-width: 7px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    background: #94a3b8;
-    margin-left: auto;
-    transition: background-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.ai-status-dot.is-configured {
-    background: #10b981;
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-}
-
 /* 遮罩层（仅在窄屏或需要时轻度虚化） */
 .ai-drawer-backdrop {
     position: fixed;

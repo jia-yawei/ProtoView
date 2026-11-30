@@ -27,7 +27,6 @@
     let currentCanByteIndex = 0;   // 当前选中的数据字节索引 (Byte 0 ~ Byte 7)
     let selectedSignalIndex = -1;  // 当前选中的信号卡片索引
     let canByteSearchQuery = '';   // 字节列表搜索关键词
-    let simBytes = [0x00, 0x01, 0xF0, 0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]; // 12 字节全包 (前4字节 CAN ID + 后8字节数据)
 
     // 历史栈 (撤销/重做)
     const canHistoryStack = [];
@@ -342,7 +341,6 @@
         currentCanPacketIndex = 0;
         currentCanByteIndex = 0;
         selectedSignalIndex = -1;
-        simBytes = [0x00, 0x01, 0xF0, 0x18, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
 
         // 重置撤销历史
         canHistoryStack.length = 0;
@@ -552,16 +550,6 @@
         const idFields = ensurePacketIdFields(pkt);
         const encodeRes = ProtoView.CanHelper ? ProtoView.CanHelper.encodeCanIdObj(idFields) : { allBits: 0x18F00100 };
         const allBits = (encodeRes && encodeRes.allBits !== undefined) ? encodeRes.allBits : ((encodeRes >>> 0) || 0x18F00100);
-        const b0 = allBits & 0xFF;
-        const b1 = (allBits >> 8) & 0xFF;
-        const b2 = (allBits >> 16) & 0xFF;
-        const b3 = (allBits >>> 24) & 0xFF;
-
-        // 同步仿真前 4 字节为 CAN ID
-        simBytes[0] = b0;
-        simBytes[1] = b1;
-        simBytes[2] = b2;
-        simBytes[3] = b3;
 
         const hexStr = '0x' + (allBits >>> 0).toString(16).padStart(8, '0').toUpperCase();
         pkt.canId = hexStr;
@@ -830,10 +818,6 @@
         idFields.rsvd = decoded.rsvd;
 
         pkt.canId = decoded.hex;
-        simBytes[0] = decoded.bytes[0];
-        simBytes[1] = decoded.bytes[1];
-        simBytes[2] = decoded.bytes[2];
-        simBytes[3] = decoded.bytes[3];
 
         pushCanHistory('修改 CAN ID');
         renderToolbarInfo();
@@ -869,10 +853,6 @@
 
         if (decoded) {
             pkt.canId = decoded.hex;
-            simBytes[0] = decoded.bytes[0];
-            simBytes[1] = decoded.bytes[1];
-            simBytes[2] = decoded.bytes[2];
-            simBytes[3] = decoded.bytes[3];
         }
 
         pushCanHistory(`修改 ID 字段 ${fMeta.name}`);

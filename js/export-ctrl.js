@@ -1,12 +1,6 @@
 /**
  * @file export-ctrl.js
- * @brief ProtoView 全局统一协议规格书与工程数据导出中心 (Universal Protocol Exporter)
- * 统一只读查阅模式与工作台编辑模式的导出交互体验：
- * 无论在何种视角，均可自由一键导出：
- * 1. 配置文件 (.json) - 完整工程定义与数据包，支持系统重新导入还原
- * 2. PDF 规格书 (PDF / 打印) - 航电与工业级交付卡片排版
- * 3. Markdown 规范 (.md) - GFM 标准技术说明书，支持下载与一键复制源码
- * 4. 独立 HTML 卡片 (.html) - 自包含离线网页，零依赖双击即览
+ * @brief ProtoView 全局统一协议 PDF 规格书导出中心 (Universal PDF Spec Exporter)
  * @author DeepMind Pair Programming
  */
 (function(global) {
@@ -15,28 +9,20 @@
     const ProtoView = global.ProtoView || {};
     ProtoView.Controllers = ProtoView.Controllers || {};
 
-    const escapeHTML = ProtoView.escapeHTML || global.escapeHTML || function(s){ return s || ''; };
     const showToast = ProtoView.showToast || global.showToast || function(){};
-    const downloadFile = ProtoView.downloadFile || global.downloadFile || function(){};
-    const copyTextToClipboard = ProtoView.copyTextToClipboard || global.copyTextToClipboard || function(){};
 
     // 内部状态
     let currentExportProtocol = null;
     let exportRootProtocol = null;
     let exportVersionChangeBound = false;
-    let currentExportMd = '';
     let currentExportHtml = '';
-    let currentExportJson = '';
 
     // DOM 引用
     let exportModal;
     let exportModalProtoName, exportModalProtoBadge;
     let exportModalVersionWrap, exportModalVersionSelect;
-    let tabBtnPreview, tabBtnCode, tabBtnJson;
     let exportPreviewContainer, exportRenderedPreview;
-    let exportCodeContainer, exportMdCodeBlock;
-    let exportJsonContainer, exportJsonCodeBlock;
-    let btnDownloadJson, btnPrintPreviewHtml, btnDownloadMd, btnCopyMd, btnDownloadHtmlSpec, btnCopyJson;
+    let btnPrintPreviewHtml;
 
     function initDOMElements() {
         exportModal = document.getElementById('protocol-export-modal') || document.getElementById('arinc-export-md-modal');
@@ -45,25 +31,9 @@
         exportModalVersionWrap = document.getElementById('export-modal-version-wrap');
         exportModalVersionSelect = document.getElementById('export-modal-version-select');
 
-        tabBtnPreview = document.getElementById('tab-btn-export-view-preview');
-        tabBtnCode = document.getElementById('tab-btn-export-view-code');
-        tabBtnJson = document.getElementById('tab-btn-export-view-json');
-
         exportPreviewContainer = document.getElementById('export-preview-container');
         exportRenderedPreview = document.getElementById('export-rendered-preview');
-
-        exportCodeContainer = document.getElementById('export-code-container');
-        exportMdCodeBlock = document.getElementById('export-md-code-block');
-
-        exportJsonContainer = document.getElementById('export-json-container');
-        exportJsonCodeBlock = document.getElementById('export-json-code-block');
-
-        btnDownloadJson = document.getElementById('btn-download-json');
         btnPrintPreviewHtml = document.getElementById('btn-print-preview-html');
-        btnDownloadMd = document.getElementById('btn-download-md');
-        btnCopyMd = document.getElementById('btn-copy-md');
-        btnDownloadHtmlSpec = document.getElementById('btn-download-html-spec');
-        btnCopyJson = document.getElementById('btn-copy-json');
     }
 
     /**
@@ -190,21 +160,15 @@
 
         currentExportProtocol = p;
 
-        // 生成各格式内容
-        currentExportJson = JSON.stringify(p, null, 2);
-
+        // 生成 PDF 打印 HTML 内容
         if (p.type === 'ARINC429' && typeof Arinc429Helper !== 'undefined') {
-            currentExportMd = Arinc429Helper.generateMarkdownSpec(p);
             currentExportHtml = Arinc429Helper.generateHtmlSpec(p);
-        } else if (p.type === 'Serial' && typeof SerialHelper !== 'undefined' && typeof SerialHelper.generateMarkdownSpec === 'function') {
-            currentExportMd = SerialHelper.generateMarkdownSpec(p);
+        } else if (p.type === 'Serial' && typeof SerialHelper !== 'undefined' && typeof SerialHelper.generateHtmlSpec === 'function') {
             currentExportHtml = SerialHelper.generateHtmlSpec(p);
-        } else if (p.type === 'CAN' && typeof CanHelper !== 'undefined' && typeof CanHelper.generateMarkdownSpec === 'function') {
-            currentExportMd = CanHelper.generateMarkdownSpec(p);
+        } else if (p.type === 'CAN' && typeof CanHelper !== 'undefined' && typeof CanHelper.generateHtmlSpec === 'function') {
             currentExportHtml = CanHelper.generateHtmlSpec(p);
         } else {
-            currentExportMd = generateGenericMarkdown(p);
-            currentExportHtml = generateGenericHtml(p, currentExportMd);
+            currentExportHtml = generateGenericHtml(p, generateGenericMarkdown(p));
         }
 
         // 渲染弹窗头部元数据
@@ -277,13 +241,6 @@
         if (exportModal) {
             exportModal.classList.add('active');
         }
-    }
-
-    /**
-     * 切换弹窗内预览标签页
-     */
-    function switchExportTab(tabName) {
-        if (exportPreviewContainer) exportPreviewContainer.style.display = 'block';
     }
 
     /**
@@ -408,108 +365,13 @@
     }
 
     /**
-     * 执行下载 HTML 离线规格卡片
-     */
-    function doDownloadHtml() {
-        if (!currentExportProtocol || !currentExportHtml) {
-            showToast('暂无有效的协议规格书可导出', 'warning');
-            return;
-        }
-        const safeName = (currentExportProtocol.name || 'protocol').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g, '_');
-        const verTag = currentExportProtocol.version ? `_${currentExportProtocol.version}` : '';
-        const snapTag = currentExportProtocol._isHistoricalSnapshot ? '_快照' : '';
-        const fileName = `${safeName}${verTag}${snapTag}_ICD规范卡片.html`;
-        downloadFile(currentExportHtml, fileName, 'text/html;charset=utf-8');
-        showToast(`已成功导出独立 HTML 规范卡片「${fileName}」`, 'success');
-    }
-
-    /**
-     * 执行下载 Markdown 规范说明书
-     */
-    function doDownloadMd() {
-        if (!currentExportProtocol || !currentExportMd) {
-            showToast('暂无有效的协议规范可导出', 'warning');
-            return;
-        }
-        const safeName = (currentExportProtocol.name || 'protocol').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g, '_');
-        const verTag = currentExportProtocol.version ? `_${currentExportProtocol.version}` : '';
-        const snapTag = currentExportProtocol._isHistoricalSnapshot ? '_快照' : '';
-        const fileName = `${safeName}${verTag}${snapTag}_ICD规范说明书.md`;
-        downloadFile(currentExportMd, fileName, 'text/markdown;charset=utf-8');
-        showToast(`已成功导出 Markdown 规范「${fileName}」`, 'success');
-    }
-
-    /**
-     * 复制 Markdown 源码
-     */
-    function doCopyMd() {
-        if (!currentExportMd) return;
-        copyTextToClipboard(currentExportMd, () => {
-            showToast('已复制 Markdown 规范全文至剪贴板', 'success');
-        });
-    }
-
-    /**
-     * 执行导出 JSON 配置文件 (用于备份与二次导入)
-     */
-    function doDownloadJson() {
-        if (!currentExportProtocol) {
-            showToast('暂无有效的协议配置可导出', 'warning');
-            return;
-        }
-        const safeName = (currentExportProtocol.name || 'protocol').replace(/[^a-zA-Z0-9_\u4e00-\u9fa5]/g, '_');
-        const verTag = currentExportProtocol.version ? `_${currentExportProtocol.version}` : '';
-        const snapTag = currentExportProtocol._isHistoricalSnapshot ? '_快照' : '';
-        const fileName = `${safeName}${verTag}${snapTag}_工程配置.json`;
-        downloadFile(JSON.stringify(currentExportProtocol, null, 2), fileName, 'application/json');
-        showToast(`已成功导出协议配置文件「${fileName}」`, 'success');
-    }
-
-    /**
-     * 复制 JSON 源码
-     */
-    function doCopyJson() {
-        if (!currentExportJson) return;
-        copyTextToClipboard(currentExportJson, () => {
-            showToast('已复制 JSON 配置全文至剪贴板', 'success');
-        });
-    }
-
-    /**
      * 统一绑定导出中心事件
      */
     function bindExportEvents() {
         initDOMElements();
 
-        // 标签切换
-        if (tabBtnPreview) {
-            tabBtnPreview.addEventListener('click', () => switchExportTab('preview'));
-        }
-        if (tabBtnCode) {
-            tabBtnCode.addEventListener('click', () => switchExportTab('code'));
-        }
-        if (tabBtnJson) {
-            tabBtnJson.addEventListener('click', () => switchExportTab('json'));
-        }
-
-        // 四大导出核心动作
-        if (btnDownloadJson) {
-            btnDownloadJson.addEventListener('click', doDownloadJson);
-        }
         if (btnPrintPreviewHtml) {
             btnPrintPreviewHtml.addEventListener('click', doPrintOrSavePdf);
-        }
-        if (btnDownloadMd) {
-            btnDownloadMd.addEventListener('click', doDownloadMd);
-        }
-        if (btnCopyMd) {
-            btnCopyMd.addEventListener('click', doCopyMd);
-        }
-        if (btnDownloadHtmlSpec) {
-            btnDownloadHtmlSpec.addEventListener('click', doDownloadHtml);
-        }
-        if (btnCopyJson) {
-            btnCopyJson.addEventListener('click', doCopyJson);
         }
 
         // 统一为工作台及阅读模式工具栏的各导出按钮绑定同一触发入口
@@ -535,10 +397,6 @@
         openProtocolExportModal,
         openExportModal: openProtocolExportModal,
         doPrintOrSavePdf,
-        doDownloadHtml,
-        doDownloadMd,
-        doDownloadJson,
-        switchExportTab,
         bindEvents: bindExportEvents
     };
 

@@ -248,8 +248,7 @@
 }
 
 #arinc-packet-select,
-#serial-packet-select,
-#can-packet-select {
+#serial-packet-select {
     width: 130px !important;
     min-width: 105px !important;
     max-width: 165px !important;
